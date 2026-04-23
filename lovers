@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AnimeStream - Watch Anime Online</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: rgba(0,0,0,0.9);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .search-box {
+            flex: 1;
+            max-width: 400px;
+            margin: 0 2rem;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 0.8rem 1rem 0.8rem 3rem;
+            border: none;
+            border-radius: 25px;
+            font-size: 1rem;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            backdrop-filter: blur(10px);
+        }
+
+        .search-box input::placeholder {
+            color: rgba(255,255,255,0.7);
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255,255,255,0.7);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #4ecdc4;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .featured {
+            margin-bottom: 3rem;
+        }
+
+        .featured h2 {
+            margin-bottom: 1.5rem;
+            font-size: 2rem;
+        }
+
+        .featured-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .anime-card {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+
+        .anime-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .anime-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .card-info {
+            padding: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-meta {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.8);
+        }
+
+        .genres {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .genre-tag {
+            background: rgba(255,255,255,0.2);
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+
+        .player-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .player-container {
+            position: relative;
+            max-width: 90%;
+            max-height: 90%;
+            width: 100%;
+            height: 100%;
+        }
+
+        .video-player {
+            width: 100%;
+            height: 100%;
+            background: #000;
+            border-radius: 10px;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: -50px;
+            right: 0;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+        }
+
+        .episode-list {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(0,0,0,0.8);
+            padding: 1rem;
+            border-radius: 10px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .episode-item {
+            padding: 0.5rem;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+
+        .episode-item:hover,
+        .episode-item.active {
+            background: #4ecdc4;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .search-box {
+                margin: 0;
+                order: 3;
+            }
+            
+            .nav-links {
+                order: 2;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="logo">
+            <i class="fas fa-play-circle"></i> AnimeStream
+        </div>
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" placeholder="Search anime...">
+        </div>
+        <nav class="nav-links">
+            <a href="#"><i class="fas fa-home"></i> Home</a>
+            <a href="#"><i class="fas fa-fire"></i> Trending</a>
+            <a href="#"><i class="fas fa-star"></i> Favorites</a>
+            <a href="#"><i class="fas fa-list"></i> Genres</a>
+        </nav>
+    </header>
+
+    <div class="container">
+        <section class="featured">
+            <h2><i class="fas fa-star"></i> Featured Anime</h2>
+            <div class="featured-grid">
+                <div class="anime-card" data-video="https://sample-videos.com/zip/10/mp4/SampleVideo_1280x720_1mb.mp4">
+                    <img src="https://images.unsplash.com/photo-1489599156632-7f86ce4bb3e6?w=400&h=200&fit=crop" alt="Attack on Titan">
+                    <div class="card-info">
+                        <div class="card-title">Attack on Titan</div>
+                        <div class="card-meta">
+                            <span>2023</span>
+                            <span>TV-14</span>
+                            <span>24 eps</span>
+                        </div>
+                        <div class="genres">
+                            <span class="genre-tag">Action</span>
+                            <span class="genre-tag">Drama</span>
+                            <span class="genre-tag">Fantasy</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="anime-card" data-video="https://sample-videos.com/zip/10/mp4/SampleVideo_1280x720_2mb.mp4">
+                    <img src="https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=400&h=200&fit=crop" alt="Demon Slayer">
+                    <div class="card-info">
+                        <div class="card-title">Demon Slayer</div>
+                        <div class="card-meta">
+                            <span>2021</span>
+                            <span>TV-14</span>
+                            <span>26 eps</span>
+                        </div>
+                        <div class="genres">
+                            <span class="genre-tag">Action</span>
+                            <span class="genre-tag">Supernatural</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="anime-card" data-video="https://sample-videos.com/zip/10/mp4/SampleVideo_1280x720_5mb.mp4">
+                    <img src="https://images.unsplash.com/photo-1603354352711-2fd0f8f14e3e?w=400&h=200&fit=crop" alt="Jujutsu Kaisen">
+                    <div class="card-info">
+                        <div class="card-title">Jujutsu Kaisen</div>
+                        <div class="card-meta">
+                            <span>2020</span>
+                            <span>TV-14</span>
+                            <span>24 eps</span>
+                        </div>
+                        <div class="genres">
+                            <span class="genre-tag">Action</span>
+                            <span class="genre-tag">Supernatural</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Video Player Modal -->
+    <div class="player-modal" id="playerModal">
+        <div class="player-container">
+            <button class="close-btn" id="closeBtn">&times;</button>
+            <video class="video-player" id="videoPlayer" controls>
+                Your browser does not support the video tag.
+            </video>
+            <div class="episode-list" id="episodeList">
+                <!-- Episodes will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample episode data
+        const episodes = {
+            'Attack on Titan': ['Episode 1', 'Episode 2', 'Episode 3'],
+            'Demon Slayer': ['Episode 1', 'Episode 2', 'Episode 3', 'Episode 4'],
+            'Jujutsu Kaisen': ['Episode 1', 'Episode 2']
+        };
+
+        const cards = document.querySelectorAll('.anime-card');
+        const modal = document.getElementById('playerModal');
+        const videoPlayer = document.getElementById('videoPlayer');
+        const closeBtn = document.getElementById('closeBtn');
+        const episodeList = document.getElementById('episodeList');
+
+        cards.forEach(card => {
+            card.addEventListener('click', () => {
+                const videoSrc = card.getAttribute('data-video');
+                const title = card.querySelector('.card-title').textContent;
+                
+                videoPlayer.src = videoSrc;
+                populateEpisodes(title);
+                modal.style.display = 'flex';
+                videoPlayer.play();
+            });
+        });
+
+        closeBtn.addEventListener('click', () => {
+            modal.style.display = 'none';
+            videoPlayer.pause();
+            videoPlayer.src = '';
+        });
+
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                closeBtn.click();
+            }
+        });
+
+        function populateEpisodes(title) {
+            episodeList.innerHTML = '';
+            const eps = episodes[title] || ['Episode 1'];
+            
+            eps.forEach((ep, index) => {
+                const epItem = document.createElement('div');
+                epItem.className = 'episode-item';
+                epItem.textContent = ep;
+                epItem.addEventListener('click', () => {
+                    // Change video source based on episode
+                    videoPlayer.src = `https://sample-videos.com/zip/10/mp4/SampleVideo_1280x720_${index + 1}mb.mp4`;
+                    videoPlayer.play();
+                    
+                    // Update active episode
+                    document.querySelectorAll('.episode-item').forEach(item => {
+                        item.classList.remove('active');
+                    });
+                    epItem.classList.add('active');
+                });
+                episodeList.appendChild(epItem);
+            });
+        }
+
+        // Search functionality
+        const searchInput = document.querySelector('.search-box input');
+        searchInput.addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            cards.forEach(card => {
+                const title = card.querySelector('.card-title').textContent.toLowerCase();
+                card.style.display = title.includes(searchTerm) ? 'block' : 'none';
+            });
+        });
+    </script>
+</body>
+</html>
